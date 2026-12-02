@@ -1,0 +1,77 @@
+import json
+import requests
+
+def main():
+    pokemons = []
+
+    while True:
+        pokemon_nomi = input("\nPokemon nomini kiriting (to'xtatish uchun 'stop'): ").strip().lower()
+
+        if pokemon_nomi == "stop":
+            print("Dastur to'xtatildi.")
+            break
+
+        if not pokemon_nomi:
+            continue
+
+        url = f"https://pokeapi.co/api/v2/pokemon/{pokemon_nomi}"
+
+        try:
+            response = requests.get(url)
+            response.raise_for_status()
+
+            data = response.json()
+
+            
+            name = data["name"]
+            pokemon_id = data["id"]
+            height = data["height"]
+            weight = data["weight"]
+
+            
+            types = [t["type"]["name"] for t in data["types"]]
+            type_str = ", ".join(types)
+
+            
+            abilities = [a["ability"]["name"] for a in data["abilities"]]
+            abilities_str = ", ".join(abilities)
+
+            
+            print(f"\nNomi: {name.capitalize()}")
+            print(f"ID: {pokemon_id}")
+            print(f"Bo'yi: {height}")
+            print(f"Og'irligi: {weight}")
+            print(f"Turi: {type_str}")
+            print(f"Qobiliyatlari: {abilities_str}")
+
+            
+            pokemon_dict = {
+                "name": name,
+                "id": pokemon_id,
+                "height": height,
+                "weight": weight,
+                "type": type_str,
+                "abilities": abilities
+            }
+
+            
+            pokemons.append(pokemon_dict)
+
+        except requests.exceptions.HTTPError:
+            print(f"Xato: '{pokemon_nomi}' nomli Pokemon topilmadi!")
+        except requests.exceptions.RequestException as e:
+            print(f"Tarmoq xatoligi yuz berdi: {e}")
+        except Exception as e:
+            print(f"Kutilmagan xatolik: {e}")
+
+    
+    if pokemons:
+        try:
+            with open("pokemons.json", "w", encoding="utf-8") as file:
+                json.dump(pokemons, file, indent=4, ensure_ascii=False)
+            print(f"\nBarcha ma'lumotlar 'pokemons.json' fayliga muvaffaqiyatli saqlandi! ({len(pokemons)} ta pokemon)")
+        except Exception as e:
+            print(f"Faylga yozishda xatolik: {e}")
+
+if __name__ == "__main__":
+    main()
